@@ -145,6 +145,17 @@ section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:chec
     font-weight: 700 !important;
 }
 
+
+/* Estado marcado (amarelo fraco) apos clicar em Registar Bilhete */
+div.stButton > button[kind="secondary"]:has(p:contains("Bilhete Registado")),
+div[data-testid="stMainBlockContainer"] div.stButton > button[kind="secondary"] {
+    background-color: rgba(250, 204, 21, 0.22) !important;
+    color: #fef08a !important;
+    border: 1.5px solid rgba(250, 204, 21, 0.55) !important;
+    box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.15) !important;
+    font-weight: 700 !important;
+    border-radius: 10px !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -443,27 +454,32 @@ with st.sidebar:
       let currentIdx = {curr};
       let lastTickIdx = currentIdx;
       let timer = null;
+      // Som estilo rolo mecanico de Slot Machine / Caca-niqueis (estalido metalico + mola)
       const tickAudio = (() => {{
-        const sr = 22050, dur = 0.032, len = Math.floor(sr * dur);
+        const sr = 22050, dur = 0.048, len = Math.floor(sr * dur);
         const buf = new ArrayBuffer(44 + len * 2);
         const view = new DataView(buf);
         const writeStr = (o, s) => {{ for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }};
         writeStr(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); writeStr(8, "WAVE");
         writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-        view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
-        view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, "data");
+        writeStr(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+        writeStr(32, 2, true); view.setUint16(34, 16, true); writeStr(36, "data");
         view.setUint32(40, len * 2, true);
-        let phase = 0;
         for (let i = 0; i < len; i++) {{
-          const t = i / len;
-          const freq = 480 * Math.pow(0.45, t);
-          phase += (2 * Math.PI * freq) / sr;
-          const env = Math.sin(Math.PI * Math.pow(t, 0.4)) * (1 - t);
-          view.setInt16(44 + i * 2, Math.sin(phase) * env * 26000, true);
+          const t = i / sr;
+          // Impulso 1: estalido metalico no pino (0 a 16ms)
+          const p1 = t < 0.016 ? Math.sin(2 * Math.PI * 1450 * t) * Math.exp(-t * 260) : 0;
+          // Impulso 2: ressalto da mola mecanica (18ms a 48ms)
+          const t2 = t - 0.018;
+          const p2 = t2 > 0 ? Math.sin(2 * Math.PI * 820 * t2) * Math.exp(-t2 * 190) * 0.75 : 0;
+          // Micro-ruido de engrenagem
+          const click = t < 0.004 ? ((i % 3) - 1) * 0.35 : 0;
+          const sample = Math.max(-1, Math.min(1, (p1 + p2 + click) * 0.9));
+          view.setInt16(44 + i * 2, sample * 30000, true);
         }}
         const blob = new Blob([buf], {{ type: "audio/wav" }});
         const audio = new Audio(URL.createObjectURL(blob));
-        audio.volume = 0.65;
+        audio.volume = 0.75;
         return audio;
       }})();
 
@@ -691,7 +707,13 @@ with tab1:
 
             summary_list = [f"{t['Jogo']} ({t['Mercado']} @ {t['Odd']})" for _, t in ticket.iterrows()]
             if stake_eur > 0:
-                if st.button("💾 Registar Este Bilhete no Diário", type="primary", use_container_width=True):
+                if st.button(
+                "✅ Bilhete Registado no Diário" if st.session_state.get("bilhete_registado", False) else "💾 Registar Este Bilhete no Diário",
+                type="secondary" if st.session_state.get("bilhete_registado", False) else "primary",
+                use_container_width=True,
+                key="btn_registar_diario"
+            ):
+                st.session_state.bilhete_registado = True
                     conn = sqlite3.connect('tennis_data.db')
                     conn.execute("INSERT INTO bet_log (date, selections, odd, stake, status, profit) VALUES (?, ?, ?, ?, ?, ?)",
                                  (datetime.now().strftime("%Y-%m-%d %H:%M"), " + ".join(summary_list), total_odd, stake_eur, "Pendente", 0.0))
