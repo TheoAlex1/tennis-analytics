@@ -6,7 +6,7 @@ st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="logo.svg"
 
 st.markdown("""
 <style>
-    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; }
+    .block-container { padding-top: 3.5rem; padding-bottom: 2rem; max-width: 1200px; }
     div[data-testid="stMetric"] {
         background: linear-gradient(145deg, #131A2A, #182236);
         border: 1px solid rgba(255, 255, 255, 0.08);
@@ -62,7 +62,7 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-st.markdown('<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgdmlld0JveD0iMCAwIDY0IDY0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiPjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjE2IiBmaWxsPSIjMEYxNzJBIiBzdHJva2U9IiNENEFGMzciIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMEU2NzYiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHBvbHlnb24gcG9pbnRzPSIzMiwxNCA1MiwyNiAzMiw1MCAxMiwzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48bGluZSB4MT0iMjIiIHkxPSIyNiIgeDI9IjQyIiB5Mj0iMzgiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNzUiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0gMTkgMzcgUSAzMiAzNCA0NSAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBFNjc2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNDYiIGN5PSIyMSIgcj0iNCIgZmlsbD0iIzAwRTY3NiIvPjwvc3ZnPg==" width="52" height="52" style="flex-shrink:0;"/><div><div style="font-size:1.65rem;font-weight:800;color:#F8FAFC;line-height:1.1;">Court<span style="color:#00E676;">Edge</span></div><div style="font-size:0.72rem;font-weight:600;letter-spacing:1.6px;color:#94A3B8;margin-top:3px;">QUANT TENNIS ANALYTICS</div></div></div>', unsafe_allow_html=True)
+st.markdown('<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjU0IiBoZWlnaHQ9IjU0Ij48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxNiIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRDRBRjM3IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBFNjc2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTQgNTIsMjYgMzIsNTAgMTIsMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGxpbmUgeDE9IjIyIiB5MT0iMjYiIHgyPSI0MiIgeTI9IjM4IiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjc1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNIDE5IDM3IFEgMzIgMzQgNDUgMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwRTY3NiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMjEiIHI9IjQiIGZpbGw9IiMwMEU2NzYiLz48L3N2Zz4=" width="54" height="54" style="flex-shrink:0;"/><div><div style="font-size:1.65rem;font-weight:800;color:#F8FAFC;line-height:1.1;">Court<span style="color:#00E676;">Edge</span></div><div style="font-size:0.72rem;font-weight:600;letter-spacing:1.6px;color:#94A3B8;margin-top:3px;">QUANT TENNIS ANALYTICS</div></div></div>', unsafe_allow_html=True)
 st.caption("Inteligência Estatística • Raio-X de Padrões • Montador Interativo")
 
 with st.sidebar:
