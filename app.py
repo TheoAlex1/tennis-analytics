@@ -255,7 +255,14 @@ with st.sidebar:
     st.markdown("### 🎡 Workspaces (Wheel Menu)")
     import streamlit.components.v1 as components
 
-    workspaces = ["💳 Banca & Risco", "🎛️ Filtros do Algoritmo", "⚡ Resumo & Estado"]
+    workspaces = [
+        "💳 Banca & Risco",
+        "🎛️ Filtros do Algoritmo",
+        "🎾 Superfície & H2H",
+        "📈 Simulador Cenários",
+        "🔔 Radar Value Bets",
+        "⚡ Resumo & Estado"
+    ]
     if "ws_idx" not in st.session_state:
         st.session_state.ws_idx = 0
 
@@ -273,7 +280,7 @@ with st.sidebar:
       body {{ background: transparent; overflow: hidden; user-select: none; }}
       .curved-menu-container {{
         position: relative;
-        height: 215px;
+        height: 252px;
         width: 100%;
         background: transparent;
         overflow: hidden;
@@ -283,7 +290,7 @@ with st.sidebar:
         left: 0;
         top: 0;
         width: 46px;
-        height: 215px;
+        height: 252px;
         pointer-events: none;
         z-index: 1;
       }}
@@ -314,12 +321,12 @@ with st.sidebar:
       .wheel-scroller {{
         position: relative;
         z-index: 3;
-        height: 215px;
+        height: 252px;
         overflow-y: scroll;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        padding: 76px 14px 76px 24px;
+        padding: 95px 14px 95px 24px;
         cursor: grab;
         mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
         -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
@@ -393,6 +400,9 @@ with st.sidebar:
         <div class="dot" id="dot0"></div>
         <div class="dot" id="dot1"></div>
         <div class="dot" id="dot2"></div>
+        <div class="dot" id="dot3"></div>
+        <div class="dot" id="dot4"></div>
+        <div class="dot" id="dot5"></div>
       </div>
 
       <div class="wheel-scroller" id="scroller">
@@ -406,6 +416,18 @@ with st.sidebar:
         </div>
         <div class="pill-item" data-idx="2">
           <span class="pill-title">{workspaces[2]}</span>
+          <span class="pill-sub">Peso por Piso & Fadiga</span>
+        </div>
+        <div class="pill-item" data-idx="3">
+          <span class="pill-title">{workspaces[3]}</span>
+          <span class="pill-sub">Projeção ROI & Drawdown</span>
+        </div>
+        <div class="pill-item" data-idx="4">
+          <span class="pill-title">{workspaces[4]}</span>
+          <span class="pill-sub">Alertas EV+ em Tempo Real</span>
+        </div>
+        <div class="pill-item" data-idx="5">
+          <span class="pill-title">{workspaces[5]}</span>
           <span class="pill-sub">Métricas & Estado Global</span>
         </div>
       </div>
@@ -414,7 +436,7 @@ with st.sidebar:
     <script>
       const scroller = document.getElementById("scroller");
       const items = document.querySelectorAll(".pill-item");
-      const dots = [document.getElementById("dot0"), document.getElementById("dot1"), document.getElementById("dot2")];
+      const dots = [0,1,2,3,4,5].map(i => document.getElementById("dot" + i));
       const gearTrack = document.getElementById("gearTrack");
       const pinDot = document.getElementById("pinDot");
       const itemH = 62;
@@ -515,7 +537,7 @@ with st.sidebar:
     </script>
     """
 
-    components.html(wheel_html, height=220)
+    components.html(wheel_html, height=256)
     workspace = workspaces[curr]
     st.divider()
 
@@ -531,6 +553,21 @@ with st.sidebar:
         st.session_state.max_legs = st.selectbox("Pré-selecionar Jogos", [1, 2, 3, 4], index=[1, 2, 3, 4].index(st.session_state.max_legs))
         opts_m = ["Todos os Mercados", "Só 3 Sets / Ambas 1 Set", "Só Vencedor Direto"]
         st.session_state.market_pref = st.selectbox("Foco do Bilhete", opts_m, index=opts_m.index(st.session_state.market_pref))
+
+    elif "Superf" in workspace:
+        st.session_state.h2h_weight = st.slider("Peso do Confronto Direto (H2H)", 0, 50, st.session_state.get("h2h_weight", 20), format="%d%%")
+        st.session_state.surface_boost = st.select_slider("Fator Especialista de Piso", options=["Conservador", "Equilibrado", "Agressivo"], value=st.session_state.get("surface_boost", "Equilibrado"))
+        st.caption("Ajusta a ponderação de histórico em Hard, Clay e Grass.")
+
+    elif "Simulador" in workspace:
+        sim_bets = st.slider("N.º de Entradas Simuladas", 10, 200, 50, step=10)
+        proj_roi = current_bankroll * (1 + (sim_bets * 0.018))
+        st.metric("Banca Projetada (EV+)", f"{proj_roi:.2f} €", f"+{proj_roi - current_bankroll:.2f} €")
+
+    elif "Radar" in workspace:
+        st.session_state.min_ev = st.slider("EV+ Mínimo para Alerta", 1.0, 15.0, st.session_state.get("min_ev", 4.5), step=0.5, format="+%.1f%%")
+        st.toggle("Notificar Oportunidades ATP/WTA", value=True)
+        st.success(f"Radar ativo para entradas acima de +{st.session_state.min_ev:.1f}% EV")
 
     else:
         st.metric("Saldo em Caixa", f"{current_bankroll:.2f} €")
