@@ -2,7 +2,7 @@ import streamlit as st
 import sqlite3, pandas as pd, numpy as np, plotly.express as px
 from datetime import datetime
 
-st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="🎾", layout="wide")
+st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="logo.svg", layout="wide")
 
 st.markdown("""
 <style>
@@ -62,7 +62,27 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-st.markdown("## 🎾 CourtEdge <span style='color:#00E676; font-size:1rem; font-weight:500;'>QUANT ANALYTICS</span>", unsafe_allow_html=True)
+st.markdown("""
+<div style="display:flex; align-items:center; gap:14px; margin-bottom:4px;">
+    <svg xmlns="http://w3.org" viewBox="0 0 64 64" width="44" height="44">
+      <defs>
+        <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#00E676"/>
+          <stop offset="100%" stop-color="#00B0FF"/>
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="#131A2A" stroke="url(#neonGrad)" stroke-width="3"/>
+      <rect x="14" y="14" width="36" height="36" rx="4" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+      <line x1="32" y1="14" x2="32" y2="50" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+      <path d="M 16 42 L 26 32 L 35 36 L 48 19" fill="none" stroke="url(#neonGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="48" cy="19" r="4" fill="#00E676"/>
+    </svg>
+    <div>
+        <span style="font-size:1.7rem; font-weight:800; letter-spacing:-0.5px; color:#F8FAFC;">Court<span style="color:#00E676;">Edge</span></span><br>
+        <span style="font-size:0.75rem; font-weight:600; letter-spacing:1.8px; color:#94A3B8;">QUANT TENNIS ANALYTICS</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 st.caption("Inteligência Estatística • Raio-X de Padrões • Montador Interativo")
 
 with st.sidebar:
