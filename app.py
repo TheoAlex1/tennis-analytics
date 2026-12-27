@@ -271,123 +271,120 @@ with st.sidebar:
     <style>
       * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }}
       body {{ background: transparent; overflow: hidden; user-select: none; }}
-      .drum-casing {{
+      .curved-menu-container {{
         position: relative;
-        height: 186px;
+        height: 210px;
         width: 100%;
-        border-radius: 26px;
-        background: linear-gradient(180deg, #060b14 0%, #0f172a 22%, #132238 50%, #0f172a 78%, #060b14 100%);
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        box-shadow:
-          inset 0 18px 24px -10px rgba(0, 0, 0, 0.95),
-          inset 0 -18px 24px -10px rgba(0, 0, 0, 0.95),
-          inset 4px 0 12px rgba(0, 0, 0, 0.6),
-          inset -4px 0 12px rgba(0, 0, 0, 0.6),
-          0 10px 25px rgba(0, 0, 0, 0.55);
+        background: transparent;
         overflow: hidden;
       }}
-      /* Máscara de sombra superior e inferior para curvatura 3D */
-      .drum-shadow-overlay {{
+      /* Arco luminoso lateral curvo (estilo Design Studio) */
+      .arc-svg {{
         position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(2, 6, 23, 0.92) 0%,
-          rgba(2, 6, 23, 0.35) 26%,
-          rgba(2, 6, 23, 0.0) 42%,
-          rgba(2, 6, 23, 0.0) 58%,
-          rgba(2, 6, 23, 0.35) 74%,
-          rgba(2, 6, 23, 0.92) 100%
-        );
+        left: 0;
+        top: 0;
+        width: 46px;
+        height: 210px;
         pointer-events: none;
-        z-index: 4;
-      }}
-      /* Lente central 3D iluminada */
-      .center-lens {{
-        position: absolute;
-        top: 63px;
-        left: 10px;
-        right: 10px;
-        height: 60px;
-        border-radius: 16px;
-        background: linear-gradient(180deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.55) 50%, rgba(4, 47, 46, 0.85) 100%);
-        border: 1px solid rgba(52, 211, 153, 0.65);
-        border-top: 1.5px solid rgba(167, 243, 208, 0.85);
-        box-shadow:
-          0 8px 20px rgba(0, 0, 0, 0.65),
-          0 0 18px rgba(16, 185, 129, 0.35),
-          inset 0 1px 1px rgba(255, 255, 255, 0.25);
-        pointer-events: none;
-        z-index: 2;
-      }}
-      /* Traços laterais estilo coroa de relógio */
-      .dial-ticks {{
-        position: absolute;
-        left: 4px;
-        top: 20px;
-        bottom: 20px;
-        width: 4px;
-        background: repeating-linear-gradient(
-          180deg,
-          rgba(52, 211, 153, 0.65) 0px,
-          rgba(52, 211, 153, 0.65) 2px,
-          transparent 2px,
-          transparent 8px
-        );
-        border-radius: 2px;
-        opacity: 0.7;
-        z-index: 5;
-        pointer-events: none;
+        z-index: 1;
       }}
       .wheel-scroller {{
         position: relative;
         z-index: 3;
-        height: 186px;
+        height: 210px;
         overflow-y: scroll;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        padding: 63px 12px;
+        padding: 74px 6px 74px 24px;
         cursor: grab;
-        perspective: 420px;
+        mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
+        -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
       }}
       .wheel-scroller::-webkit-scrollbar {{ display: none; }}
       .wheel-scroller:active {{ cursor: grabbing; }}
-      .wheel-item {{
-        height: 60px;
+      .pill-item {{
+        height: 62px;
         scroll-snap-align: center;
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-start;
         justify-content: center;
-        font-size: 14px;
-        font-weight: 600;
+        padding: 0 16px;
+        border-radius: 16px;
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        backdrop-filter: blur(6px);
         color: #94a3b8;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
-        transform-style: preserve-3d;
-        transition: color 0.15s ease;
+        transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         cursor: pointer;
       }}
-      .wheel-item.active {{
+      .pill-title {{
+        font-size: 13.5px;
+        font-weight: 600;
+        white-space: nowrap;
+      }}
+      .pill-sub {{
+        display: none;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #34d399;
+        margin-top: 2px;
+      }}
+      .pill-item.active {{
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.92));
+        border: 1.5px solid #10b981;
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         color: #ffffff;
+      }}
+      .pill-item.active .pill-title {{
+        font-size: 14.5px;
         font-weight: 700;
-        font-size: 15.5px;
-        text-shadow: 0 0 12px rgba(52, 211, 153, 0.6), 0 2px 4px rgba(0, 0, 0, 0.9);
+      }}
+      .pill-item.active .pill-sub {{
+        display: block;
       }}
     </style>
-    <div class="drum-casing">
-      <div class="dial-ticks"></div>
-      <div class="center-lens"></div>
+
+    <div class="curved-menu-container">
+      <svg class="arc-svg" viewBox="0 0 46 210" fill="none">
+        <defs>
+          <linearGradient id="arcGlow" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#34d399" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="centerOrb" cx="26" cy="105" r="35" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="26" cy="105" r="35" fill="url(#centerOrb)"/>
+        <path d="M 8 10 Q 34 105 8 200" stroke="url(#arcGlow)" stroke-width="2.2" fill="none"/>
+        <path d="M 14 25 Q 38 105 14 185" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="2 5" fill="none"/>
+        <circle cx="21" cy="105" r="3.5" fill="#34d399"/>
+      </svg>
+
       <div class="wheel-scroller" id="scroller">
-        <div class="wheel-item" data-idx="0">{workspaces[0]}</div>
-        <div class="wheel-item" data-idx="1">{workspaces[1]}</div>
-        <div class="wheel-item" data-idx="2">{workspaces[2]}</div>
+        <div class="pill-item" data-idx="0">
+          <span class="pill-title">{workspaces[0]}</span>
+          <span class="pill-sub">Active Workspace</span>
+        </div>
+        <div class="pill-item" data-idx="1">
+          <span class="pill-title">{workspaces[1]}</span>
+          <span class="pill-sub">Active Workspace</span>
+        </div>
+        <div class="pill-item" data-idx="2">
+          <span class="pill-title">{workspaces[2]}</span>
+          <span class="pill-sub">Active Workspace</span>
+        </div>
       </div>
-      <div class="drum-shadow-overlay"></div>
     </div>
+
     <script>
       const scroller = document.getElementById("scroller");
-      const items = document.querySelectorAll(".wheel-item");
-      const itemH = 60;
+      const items = document.querySelectorAll(".pill-item");
+      const itemH = 62;
       let currentIdx = {curr};
       let timer = null;
 
@@ -396,11 +393,12 @@ with st.sidebar:
         items.forEach((el, i) => {{
           const dist = (i * itemH - center) / itemH;
           const absD = Math.min(Math.abs(dist), 1.6);
-          const scale = 1.05 - absD * 0.18;
-          const opacity = Math.max(0.25, 1 - absD * 0.45);
-          const rotateX = -dist * 34;
-          const translateZ = -absD * 18;
-          el.style.transform = `rotateX(${{rotateX}}deg) translateZ(${{translateZ}}px) scale(${{scale}})`;
+          const scale = 1.0 - absD * 0.12;
+          const opacity = Math.max(0.32, 1 - absD * 0.42);
+          // Deslocamento horizontal em arco seguindo a curva do SVG
+          const arcOffsetX = (1 - Math.min(absD * absD, 1.5)) * 10 - 4;
+          const rotateX = -dist * 18;
+          el.style.transform = `translateX(${{arcOffsetX}}px) perspective(340px) rotateX(${{rotateX}}deg) scale(${{scale}})`;
           el.style.opacity = opacity;
           el.classList.toggle("active", Math.round(center / itemH) === i);
         }});
@@ -442,7 +440,7 @@ with st.sidebar:
     </script>
     """
 
-    components.html(wheel_html, height=192)
+    components.html(wheel_html, height=215)
     workspace = workspaces[curr]
     st.divider()
 
