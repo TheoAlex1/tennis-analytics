@@ -253,11 +253,60 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(4) 
 
 with st.sidebar:
     st.markdown("### 🎡 Workspaces (Wheel Menu)")
-    workspace = st.radio(
-        "Rodar Espaço de Trabalho:",
-        ["💳 Banca & Risco", "🎛️ Filtros do Algoritmo", "⚡ Resumo & Estado"],
-        label_visibility="collapsed"
-    )
+    workspaces = ["💳 Banca & Risco", "🎛️ Filtros do Algoritmo", "⚡ Resumo & Estado"]
+    if "ws_idx" not in st.session_state:
+        st.session_state.ws_idx = 0
+
+    total = len(workspaces)
+    curr = st.session_state.ws_idx
+    prev_i = (curr - 1) % total
+    next_i = (curr + 1) % total
+
+    st.markdown("""
+    <style>
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
+        background: rgba(15, 23, 42, 0.55) !important;
+        border: 1px solid rgba(148, 163, 184, 0.18) !important;
+        border-radius: 14px !important;
+        color: #94a3b8 !important;
+        font-size: 0.85rem !important;
+        padding: 10px 14px !important;
+        transform: scale(0.88) !important;
+        opacity: 0.65 !important;
+        transition: all 0.25s ease !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {
+        opacity: 0.95 !important;
+        border-color: #10b981 !important;
+        color: #ffffff !important;
+        transform: scale(0.93) !important;
+    }
+    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+        border: 1.5px solid #10b981 !important;
+        border-radius: 16px !important;
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.4) !important;
+        color: #ffffff !important;
+        font-weight: 700 !important;
+        font-size: 0.98rem !important;
+        padding: 14px 16px !important;
+        transform: scale(1.03) !important;
+        opacity: 1 !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+
+    if st.button("▲  " + workspaces[prev_i], key="wheel_prev", type="secondary", use_container_width=True):
+        st.session_state.ws_idx = prev_i
+        st.rerun()
+
+    st.button(workspaces[curr], key="wheel_curr", type="primary", use_container_width=True)
+
+    if st.button("▼  " + workspaces[next_i], key="wheel_next", type="secondary", use_container_width=True):
+        st.session_state.ws_idx = next_i
+        st.rerun()
+
+    workspace = workspaces[curr]
     st.divider()
 
     if workspace == "💳 Banca & Risco":
