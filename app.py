@@ -271,43 +271,90 @@ with st.sidebar:
     <style>
       * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }}
       body {{ background: transparent; overflow: hidden; user-select: none; }}
-      .wheel-wrapper {{
+      .drum-casing {{
         position: relative;
-        height: 174px;
+        height: 186px;
         width: 100%;
-        border-left: 3px solid #10b981;
-        border-radius: 36px 14px 14px 36px;
-        background: radial-gradient(circle at left, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.35) 75%);
+        border-radius: 26px;
+        background: linear-gradient(180deg, #060b14 0%, #0f172a 22%, #132238 50%, #0f172a 78%, #060b14 100%);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        box-shadow:
+          inset 0 18px 24px -10px rgba(0, 0, 0, 0.95),
+          inset 0 -18px 24px -10px rgba(0, 0, 0, 0.95),
+          inset 4px 0 12px rgba(0, 0, 0, 0.6),
+          inset -4px 0 12px rgba(0, 0, 0, 0.6),
+          0 10px 25px rgba(0, 0, 0, 0.55);
         overflow: hidden;
       }}
-      .center-highlight {{
+      /* Máscara de sombra superior e inferior para curvatura 3D */
+      .drum-shadow-overlay {{
         position: absolute;
-        top: 58px;
-        left: 10px;
-        right: 8px;
-        height: 58px;
-        border-radius: 15px;
-        background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.92));
-        border: 1.5px solid #10b981;
-        box-shadow: 0 0 18px rgba(16, 185, 129, 0.38);
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(2, 6, 23, 0.92) 0%,
+          rgba(2, 6, 23, 0.35) 26%,
+          rgba(2, 6, 23, 0.0) 42%,
+          rgba(2, 6, 23, 0.0) 58%,
+          rgba(2, 6, 23, 0.35) 74%,
+          rgba(2, 6, 23, 0.92) 100%
+        );
         pointer-events: none;
-        z-index: 1;
+        z-index: 4;
+      }}
+      /* Lente central 3D iluminada */
+      .center-lens {{
+        position: absolute;
+        top: 63px;
+        left: 10px;
+        right: 10px;
+        height: 60px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 78, 59, 0.55) 50%, rgba(4, 47, 46, 0.85) 100%);
+        border: 1px solid rgba(52, 211, 153, 0.65);
+        border-top: 1.5px solid rgba(167, 243, 208, 0.85);
+        box-shadow:
+          0 8px 20px rgba(0, 0, 0, 0.65),
+          0 0 18px rgba(16, 185, 129, 0.35),
+          inset 0 1px 1px rgba(255, 255, 255, 0.25);
+        pointer-events: none;
+        z-index: 2;
+      }}
+      /* Traços laterais estilo coroa de relógio */
+      .dial-ticks {{
+        position: absolute;
+        left: 4px;
+        top: 20px;
+        bottom: 20px;
+        width: 4px;
+        background: repeating-linear-gradient(
+          180deg,
+          rgba(52, 211, 153, 0.65) 0px,
+          rgba(52, 211, 153, 0.65) 2px,
+          transparent 2px,
+          transparent 8px
+        );
+        border-radius: 2px;
+        opacity: 0.7;
+        z-index: 5;
+        pointer-events: none;
       }}
       .wheel-scroller {{
         position: relative;
-        z-index: 2;
-        height: 174px;
+        z-index: 3;
+        height: 186px;
         overflow-y: scroll;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        padding: 58px 8px;
+        padding: 63px 12px;
         cursor: grab;
+        perspective: 420px;
       }}
       .wheel-scroller::-webkit-scrollbar {{ display: none; }}
       .wheel-scroller:active {{ cursor: grabbing; }}
       .wheel-item {{
-        height: 58px;
+        height: 60px;
         scroll-snap-align: center;
         display: flex;
         align-items: center;
@@ -315,27 +362,32 @@ with st.sidebar:
         font-size: 14px;
         font-weight: 600;
         color: #94a3b8;
-        transition: transform 0.15s ease, opacity 0.15s ease, color 0.15s ease;
-        transform-origin: center center;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+        transform-style: preserve-3d;
+        transition: color 0.15s ease;
+        cursor: pointer;
       }}
       .wheel-item.active {{
         color: #ffffff;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 15.5px;
+        text-shadow: 0 0 12px rgba(52, 211, 153, 0.6), 0 2px 4px rgba(0, 0, 0, 0.9);
       }}
     </style>
-    <div class="wheel-wrapper">
-      <div class="center-highlight"></div>
+    <div class="drum-casing">
+      <div class="dial-ticks"></div>
+      <div class="center-lens"></div>
       <div class="wheel-scroller" id="scroller">
         <div class="wheel-item" data-idx="0">{workspaces[0]}</div>
         <div class="wheel-item" data-idx="1">{workspaces[1]}</div>
         <div class="wheel-item" data-idx="2">{workspaces[2]}</div>
       </div>
+      <div class="drum-shadow-overlay"></div>
     </div>
     <script>
       const scroller = document.getElementById("scroller");
       const items = document.querySelectorAll(".wheel-item");
-      const itemH = 58;
+      const itemH = 60;
       let currentIdx = {curr};
       let timer = null;
 
@@ -343,11 +395,12 @@ with st.sidebar:
         const center = scroller.scrollTop;
         items.forEach((el, i) => {{
           const dist = (i * itemH - center) / itemH;
-          const absD = Math.min(Math.abs(dist), 1.5);
-          const scale = 1.04 - absD * 0.16;
-          const opacity = 1 - absD * 0.48;
-          const rotateX = -dist * 24;
-          el.style.transform = `perspective(260px) rotateX(${{rotateX}}deg) scale(${{scale}})`;
+          const absD = Math.min(Math.abs(dist), 1.6);
+          const scale = 1.05 - absD * 0.18;
+          const opacity = Math.max(0.25, 1 - absD * 0.45);
+          const rotateX = -dist * 34;
+          const translateZ = -absD * 18;
+          el.style.transform = `rotateX(${{rotateX}}deg) translateZ(${{translateZ}}px) scale(${{scale}})`;
           el.style.opacity = opacity;
           el.classList.toggle("active", Math.round(center / itemH) === i);
         }});
@@ -356,7 +409,12 @@ with st.sidebar:
       scroller.scrollTop = currentIdx * itemH;
       updateVisuals();
 
-      // Suporte para arrastar com o rato além do toque
+      items.forEach((el, i) => {{
+        el.addEventListener("click", () => {{
+          scroller.scrollTo({{ top: i * itemH, behavior: "smooth" }});
+        }});
+      }});
+
       let isDown = false, startY, startScroll;
       scroller.addEventListener("mousedown", (e) => {{
         isDown = true; startY = e.pageY; startScroll = scroller.scrollTop;
@@ -384,7 +442,7 @@ with st.sidebar:
     </script>
     """
 
-    components.html(wheel_html, height=180)
+    components.html(wheel_html, height=192)
     workspace = workspaces[curr]
     st.divider()
 
