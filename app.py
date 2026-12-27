@@ -421,38 +421,34 @@ with st.sidebar:
       let currentIdx = {curr};
       let lastTickIdx = currentIdx;
       let timer = null;
-      let audioCtx = null;
-
-      function unlockAudio() {{
-        try {{
-          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-        }} catch (e) {{}}
-      }}
-      window.addEventListener("touchstart", unlockAudio, {{ passive: true }});
-      window.addEventListener("pointerdown", unlockAudio, {{ passive: true }});
+      const tickAudio = (() => {{
+        const sr = 22050, dur = 0.032, len = Math.floor(sr * dur);
+        const buf = new ArrayBuffer(44 + len * 2);
+        const view = new DataView(buf);
+        const writeStr = (o, s) => {{ for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }};
+        writeStr(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); writeStr(8, "WAVE");
+        writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+        view.setUint16(22, 1, true); view.setUint32(24, sr, true); view.setUint32(28, sr * 2, true);
+        view.setUint16(32, 2, true); view.setUint16(34, 16, true); writeStr(36, "data");
+        view.setUint32(40, len * 2, true);
+        let phase = 0;
+        for (let i = 0; i < len; i++) {{
+          const t = i / len;
+          const freq = 480 * Math.pow(0.45, t);
+          phase += (2 * Math.PI * freq) / sr;
+          const env = Math.sin(Math.PI * Math.pow(t, 0.4)) * (1 - t);
+          view.setInt16(44 + i * 2, Math.sin(phase) * env * 26000, true);
+        }}
+        const blob = new Blob([buf], {{ type: "audio/wav" }});
+        const audio = new Audio(URL.createObjectURL(blob));
+        audio.volume = 0.65;
+        return audio;
+      }})();
 
       function playTick() {{
         try {{
-          unlockAudio();
-          if (!audioCtx || audioCtx.state !== "running") return;
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(540, now);
-          osc.frequency.exponentialRampToValueAtTime(230, now + 0.035);
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.38, now + 0.004);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
-
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          osc.start(now);
-          osc.stop(now + 0.04);
+          tickAudio.currentTime = 0;
+          tickAudio.play().catch(() => {{}});
         }} catch (e) {{}}
       }}
 
