@@ -253,59 +253,138 @@ div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(4) 
 
 with st.sidebar:
     st.markdown("### 🎡 Workspaces (Wheel Menu)")
+    import streamlit.components.v1 as components
+
     workspaces = ["💳 Banca & Risco", "🎛️ Filtros do Algoritmo", "⚡ Resumo & Estado"]
     if "ws_idx" not in st.session_state:
         st.session_state.ws_idx = 0
 
-    total = len(workspaces)
+    qp_ws = st.query_params.get("ws")
+    if qp_ws is not None and qp_ws.isdigit():
+        idx_val = int(qp_ws) % len(workspaces)
+        if idx_val != st.session_state.ws_idx:
+            st.session_state.ws_idx = idx_val
+
     curr = st.session_state.ws_idx
-    prev_i = (curr - 1) % total
-    next_i = (curr + 1) % total
 
-    st.markdown("""
+    wheel_html = f"""
     <style>
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
-        background: rgba(15, 23, 42, 0.55) !important;
-        border: 1px solid rgba(148, 163, 184, 0.18) !important;
-        border-radius: 14px !important;
-        color: #94a3b8 !important;
-        font-size: 0.85rem !important;
-        padding: 10px 14px !important;
-        transform: scale(0.88) !important;
-        opacity: 0.65 !important;
-        transition: all 0.25s ease !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {
-        opacity: 0.95 !important;
-        border-color: #10b981 !important;
-        color: #ffffff !important;
-        transform: scale(0.93) !important;
-    }
-    section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
-        background: linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
-        border: 1.5px solid #10b981 !important;
-        border-radius: 16px !important;
-        box-shadow: 0 0 20px rgba(16, 185, 129, 0.4) !important;
-        color: #ffffff !important;
-        font-weight: 700 !important;
-        font-size: 0.98rem !important;
-        padding: 14px 16px !important;
-        transform: scale(1.03) !important;
-        opacity: 1 !important;
-    }
+      * {{ box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }}
+      body {{ background: transparent; overflow: hidden; user-select: none; }}
+      .wheel-wrapper {{
+        position: relative;
+        height: 174px;
+        width: 100%;
+        border-left: 3px solid #10b981;
+        border-radius: 36px 14px 14px 36px;
+        background: radial-gradient(circle at left, rgba(16, 185, 129, 0.16), rgba(15, 23, 42, 0.35) 75%);
+        overflow: hidden;
+      }}
+      .center-highlight {{
+        position: absolute;
+        top: 58px;
+        left: 10px;
+        right: 8px;
+        height: 58px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.92));
+        border: 1.5px solid #10b981;
+        box-shadow: 0 0 18px rgba(16, 185, 129, 0.38);
+        pointer-events: none;
+        z-index: 1;
+      }}
+      .wheel-scroller {{
+        position: relative;
+        z-index: 2;
+        height: 174px;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 58px 8px;
+        cursor: grab;
+      }}
+      .wheel-scroller::-webkit-scrollbar {{ display: none; }}
+      .wheel-scroller:active {{ cursor: grabbing; }}
+      .wheel-item {{
+        height: 58px;
+        scroll-snap-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        color: #94a3b8;
+        transition: transform 0.15s ease, opacity 0.15s ease, color 0.15s ease;
+        transform-origin: center center;
+      }}
+      .wheel-item.active {{
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 15px;
+      }}
     </style>
-    """, unsafe_allow_html=True)
+    <div class="wheel-wrapper">
+      <div class="center-highlight"></div>
+      <div class="wheel-scroller" id="scroller">
+        <div class="wheel-item" data-idx="0">{workspaces[0]}</div>
+        <div class="wheel-item" data-idx="1">{workspaces[1]}</div>
+        <div class="wheel-item" data-idx="2">{workspaces[2]}</div>
+      </div>
+    </div>
+    <script>
+      const scroller = document.getElementById("scroller");
+      const items = document.querySelectorAll(".wheel-item");
+      const itemH = 58;
+      let currentIdx = {curr};
+      let timer = null;
 
-    if st.button("▲  " + workspaces[prev_i], key="wheel_prev", type="secondary", use_container_width=True):
-        st.session_state.ws_idx = prev_i
-        st.rerun()
+      function updateVisuals() {{
+        const center = scroller.scrollTop;
+        items.forEach((el, i) => {{
+          const dist = (i * itemH - center) / itemH;
+          const absD = Math.min(Math.abs(dist), 1.5);
+          const scale = 1.04 - absD * 0.16;
+          const opacity = 1 - absD * 0.48;
+          const rotateX = -dist * 24;
+          el.style.transform = `perspective(260px) rotateX(${{rotateX}}deg) scale(${{scale}})`;
+          el.style.opacity = opacity;
+          el.classList.toggle("active", Math.round(center / itemH) === i);
+        }});
+      }}
 
-    st.button(workspaces[curr], key="wheel_curr", type="primary", use_container_width=True)
+      scroller.scrollTop = currentIdx * itemH;
+      updateVisuals();
 
-    if st.button("▼  " + workspaces[next_i], key="wheel_next", type="secondary", use_container_width=True):
-        st.session_state.ws_idx = next_i
-        st.rerun()
+      // Suporte para arrastar com o rato além do toque
+      let isDown = false, startY, startScroll;
+      scroller.addEventListener("mousedown", (e) => {{
+        isDown = true; startY = e.pageY; startScroll = scroller.scrollTop;
+      }});
+      window.addEventListener("mouseup", () => {{ isDown = false; }});
+      window.addEventListener("mousemove", (e) => {{
+        if (!isDown) return;
+        scroller.scrollTop = startScroll - (e.pageY - startY);
+      }});
 
+      scroller.addEventListener("scroll", () => {{
+        updateVisuals();
+        clearTimeout(timer);
+        timer = setTimeout(() => {{
+          const snapped = Math.round(scroller.scrollTop / itemH);
+          if (snapped !== currentIdx && snapped >= 0 && snapped < items.length) {{
+            currentIdx = snapped;
+            const url = new URL(window.parent.location.href);
+            url.searchParams.set("ws", currentIdx);
+            window.parent.history.replaceState({{}}, "", url);
+            window.parent.dispatchEvent(new PopStateEvent("popstate"));
+          }}
+        }}, 140);
+      }});
+    </script>
+    """
+
+    components.html(wheel_html, height=180)
     workspace = workspaces[curr]
     st.divider()
 
