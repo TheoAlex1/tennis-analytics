@@ -84,6 +84,67 @@ st.markdown("""
         border-color: #00E676 !important;
         color: #00E676 !important;
     }
+
+/* === ROLETA / CARROSSEL 3D NA SIDEBAR === */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] > div[role="radiogroup"] {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 20px 10px 20px 22px !important;
+    background: radial-gradient(circle at -15% 50%, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.4) 65%, transparent 100%) !important;
+    border-left: 3px solid #10b981 !important;
+    border-radius: 50% 16px 16px 50% / 35% 16px 16px 35% !important;
+    box-shadow: inset 12px 0 24px -12px rgba(16, 185, 129, 0.35) !important;
+}
+
+/* Esconder a bolinha padrão do rádio */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label > div:first-child {
+    display: none !important;
+}
+
+/* Cartões da roleta (estado base/inativo) */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label {
+    background: rgba(15, 23, 42, 0.75) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    transform: scale(0.90) translateX(-4px) !important;
+    opacity: 0.65 !important;
+}
+
+/* Efeito curvado no 1º e 3º item quando inativos */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:first-child:not(:has(input:checked)) {
+    transform: perspective(400px) rotateX(16deg) scale(0.88) translateX(-6px) !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:last-child:not(:has(input:checked)) {
+    transform: perspective(400px) rotateX(-16deg) scale(0.88) translateX(-6px) !important;
+}
+
+/* Hover nos itens */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:hover {
+    opacity: 0.95 !important;
+    border-color: rgba(16, 185, 129, 0.5) !important;
+}
+
+/* Item ativo (centro da roleta, puxado para a frente) */
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked),
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label[data-checked="true"] {
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(15, 23, 42, 0.98)) !important;
+    border: 1.5px solid #10b981 !important;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.4), inset 0 0 10px rgba(16, 185, 129, 0.2) !important;
+    transform: scale(1.04) translateX(8px) !important;
+    opacity: 1 !important;
+    z-index: 2 !important;
+}
+section[data-testid="stSidebar"] div[data-testid="stRadio"] label:has(input:checked) p {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
