@@ -166,9 +166,25 @@ div.stButton > button[kind="primary"]:hover {
     box-shadow: 0 0 16px rgba(234, 179, 8, 0.5) !important;
 }
 
-/* 3. "Retorno Líquido" em Verde */
-[data-testid="stMetric"]:has([data-testid="stMetricLabel"]:contains("Retorno Líquido")) [data-testid="stMetricValue"],
-[data-testid="column"]:nth-of-type(4) [data-testid="stMetricValue"] {
+/* 1B. Esconder bolinha do radio e dar efeito 3D de roleta na Sidebar */
+section[data-testid="stSidebar"] div[role="radiogroup"] > label > div:first-child {
+    display: none !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    perspective: 600px !important;
+    border-left: 2px solid rgba(56, 189, 248, 0.35) !important;
+    padding-left: 14px !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:first-child:not(:has(input:checked)) {
+    transform: rotateX(18deg) scale(0.90) !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:last-child:not(:has(input:checked)) {
+    transform: rotateX(-18deg) scale(0.90) !important;
+}
+
+/* 3. "Retorno Líquido" (4ª coluna) em Verde */
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(4) div[data-testid="stMetricValue"],
+div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:nth-child(4) div[data-testid="stMetricValue"] > div {
     color: #22c55e !important;
 }
 </style>
