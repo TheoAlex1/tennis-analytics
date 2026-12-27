@@ -62,29 +62,11 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-st.markdown("""
-<div style="display:flex; align-items:center; gap:14px; margin-bottom:4px;">
-    <svg xmlns="http://w3.org" viewBox="0 0 64 64" width="48" height="48">
-  <defs>
-    <linearGradient id="isoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00E676"/>
-      <stop offset="100%" stop-color="#00B0FF"/>
-    </linearGradient>
-  </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A" stroke="#D4AF37" stroke-width="1.5"/>
-  <rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00E676" stroke-width="1.5"/>
-  <polygon points="32,14 52,26 32,50 12,38" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.35)" stroke-width="1.3"/>
-  <line x1="22" y1="26" x2="42" y2="38" stroke="rgba(255,255,255,0.65)" stroke-width="1.8"/>
-  <path d="M 19 37 Q 32 34 45 22" fill="none" stroke="url(#isoGrad)" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="46" cy="21" r="3.5" fill="#00E676"/>
-</svg>
-
-    <div>
-        <span style="font-size:1.7rem; font-weight:800; letter-spacing:-0.5px; color:#F8FAFC;">Court<span style="color:#00E676;">Edge</span></span><br>
-        <span style="font-size:0.75rem; font-weight:600; letter-spacing:1.8px; color:#94A3B8;">QUANT TENNIS ANALYTICS</span>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+col_logo, col_title = st.columns([0.12, 0.88])
+with col_logo:
+    st.image("logo.svg", width=54)
+with col_title:
+    st.markdown("<span style='font-size:1.65rem; font-weight:800; color:#F8FAFC;'>Court<span style='color:#00E676;'>Edge</span></span><br><span style='font-size:0.75rem; font-weight:600; letter-spacing:1.6px; color:#94A3B8;'>QUANT TENNIS ANALYTICS</span>", unsafe_allow_html=True)
 st.caption("Inteligência Estatística • Raio-X de Padrões • Montador Interativo")
 
 with st.sidebar:
