@@ -438,26 +438,21 @@ with st.sidebar:
           if (!audioCtx || audioCtx.state !== "running") return;
           const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
-          const filter = audioCtx.createBiquadFilter();
           const gain = audioCtx.createGain();
 
           osc.type = "sine";
-          osc.frequency.setValueAtTime(360, now);
-          osc.frequency.exponentialRampToValueAtTime(90, now + 0.018);
-
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(580, now);
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(230, now + 0.035);
 
           gain.gain.setValueAtTime(0.001, now);
-          gain.gain.linearRampToValueAtTime(0.14, now + 0.003);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.018);
+          gain.gain.linearRampToValueAtTime(0.38, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
 
-          osc.connect(filter);
-          filter.connect(gain);
+          osc.connect(gain);
           gain.connect(audioCtx.destination);
 
           osc.start(now);
-          osc.stop(now + 0.02);
+          osc.stop(now + 0.04);
         }} catch (e) {{}}
       }}
 
