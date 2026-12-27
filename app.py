@@ -100,8 +100,9 @@ with tab1:
         f_odd = min(row["odd_p1"], row["odd_p2"])
         fav = row["player_1"] if row["odd_p1"] < row["odd_p2"] else row["player_2"]
         hist_sim = df[(df["surface"] == row["surface"]) & (df["fav_odd"].between(f_odd - 0.25, f_odd + 0.25))]
-        if len(hist_sim) < 3:
-            hist_sim = df
+        hist_sim = hist_sim[hist_sim["odd_p1"] != 1.85]
+        if len(hist_sim) < 15:
+            hist_sim = pd.DataFrame()
 
         prob_fav = (hist_sim["fav_won"].mean() * 100) if len(hist_sim) > 0 else (1 / f_odd * 100)
         prob_over = (hist_sim["over_21"].mean() * 100) if len(hist_sim) > 0 else 50.0
