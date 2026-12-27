@@ -423,21 +423,31 @@ with st.sidebar:
       let timer = null;
       let audioCtx = null;
 
-      function playTick() {{
+      function unlockAudio() {{
         try {{
           if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
           if (audioCtx.state === "suspended") audioCtx.resume();
+        }} catch (e) {{}}
+      }}
+      window.addEventListener("touchstart", unlockAudio, {{ passive: true }});
+      window.addEventListener("pointerdown", unlockAudio, {{ passive: true }});
+
+      function playTick() {{
+        try {{
+          unlockAudio();
+          if (!audioCtx || audioCtx.state !== "running") return;
+          const now = audioCtx.currentTime;
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(620, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.022);
-          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.022);
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(950, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.028);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.025);
+          osc.start(now);
+          osc.stop(now + 0.03);
         }} catch (e) {{}}
       }}
 
