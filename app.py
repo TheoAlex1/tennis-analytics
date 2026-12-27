@@ -273,30 +273,53 @@ with st.sidebar:
       body {{ background: transparent; overflow: hidden; user-select: none; }}
       .curved-menu-container {{
         position: relative;
-        height: 210px;
+        height: 215px;
         width: 100%;
         background: transparent;
         overflow: hidden;
       }}
-      /* Arco luminoso lateral curvo (estilo Design Studio) */
       .arc-svg {{
         position: absolute;
         left: 0;
         top: 0;
         width: 46px;
-        height: 210px;
+        height: 215px;
         pointer-events: none;
         z-index: 1;
+      }}
+      .pos-dots {{
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 4;
+        pointer-events: none;
+      }}
+      .dot {{
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: rgba(148, 163, 184, 0.3);
+        transition: all 0.25s ease;
+      }}
+      .dot.active {{
+        height: 14px;
+        border-radius: 4px;
+        background: #34d399;
+        box-shadow: 0 0 8px #10b981;
       }}
       .wheel-scroller {{
         position: relative;
         z-index: 3;
-        height: 210px;
+        height: 215px;
         overflow-y: scroll;
         scroll-snap-type: y mandatory;
         scrollbar-width: none;
         -ms-overflow-style: none;
-        padding: 74px 6px 74px 24px;
+        padding: 76px 14px 76px 24px;
         cursor: grab;
         mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
         -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 22%, black 78%, transparent 100%);
@@ -310,7 +333,7 @@ with st.sidebar:
         flex-direction: column;
         align-items: flex-start;
         justify-content: center;
-        padding: 0 16px;
+        padding: 0 15px;
         border-radius: 16px;
         background: rgba(15, 23, 42, 0.45);
         border: 1px solid rgba(148, 163, 184, 0.16);
@@ -330,11 +353,12 @@ with st.sidebar:
         font-weight: 500;
         color: #34d399;
         margin-top: 2px;
+        letter-spacing: 0.2px;
       }}
       .pill-item.active {{
-        background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(15, 23, 42, 0.92));
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.88), rgba(15, 23, 42, 0.94));
         border: 1.5px solid #10b981;
-        box-shadow: 0 0 22px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        box-shadow: 0 0 22px rgba(16, 185, 129, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.2);
         color: #ffffff;
       }}
       .pill-item.active .pill-title {{
@@ -347,36 +371,42 @@ with st.sidebar:
     </style>
 
     <div class="curved-menu-container">
-      <svg class="arc-svg" viewBox="0 0 46 210" fill="none">
+      <svg class="arc-svg" viewBox="0 0 46 215" fill="none">
         <defs>
-          <linearGradient id="arcGlow" x1="0" y1="0" x2="0" y2="210" gradientUnits="userSpaceOnUse">
+          <linearGradient id="arcGlow" x1="0" y1="0" x2="0" y2="215" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#10b981" stop-opacity="0"/>
-            <stop offset="50%" stop-color="#34d399" stop-opacity="0.9"/>
+            <stop offset="50%" stop-color="#34d399" stop-opacity="0.95"/>
             <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
           </linearGradient>
-          <radialGradient id="centerOrb" cx="26" cy="105" r="35" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0.45"/>
+          <radialGradient id="centerOrb" cx="26" cy="107" r="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#10b981" stop-opacity="0.5"/>
             <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
           </radialGradient>
         </defs>
-        <circle cx="26" cy="105" r="35" fill="url(#centerOrb)"/>
-        <path d="M 8 10 Q 34 105 8 200" stroke="url(#arcGlow)" stroke-width="2.2" fill="none"/>
-        <path d="M 14 25 Q 38 105 14 185" stroke="rgba(148,163,184,0.22)" stroke-width="1" stroke-dasharray="2 5" fill="none"/>
-        <circle cx="21" cy="105" r="3.5" fill="#34d399"/>
+        <circle id="orbPulse" cx="26" cy="107" r="34" fill="url(#centerOrb)"/>
+        <path d="M 8 10 Q 34 107 8 205" stroke="url(#arcGlow)" stroke-width="2.2" fill="none"/>
+        <path id="gearTrack" d="M 14 25 Q 38 107 14 190" stroke="rgba(52,211,153,0.35)" stroke-width="1.2" stroke-dasharray="2 6" fill="none"/>
+        <circle id="pinDot" cx="21" cy="107" r="3.8" fill="#34d399"/>
       </svg>
+
+      <div class="pos-dots">
+        <div class="dot" id="dot0"></div>
+        <div class="dot" id="dot1"></div>
+        <div class="dot" id="dot2"></div>
+      </div>
 
       <div class="wheel-scroller" id="scroller">
         <div class="pill-item" data-idx="0">
           <span class="pill-title">{workspaces[0]}</span>
-          <span class="pill-sub">Active Workspace</span>
+          <span class="pill-sub">Gestão de Caixa & Kelly</span>
         </div>
         <div class="pill-item" data-idx="1">
           <span class="pill-title">{workspaces[1]}</span>
-          <span class="pill-sub">Active Workspace</span>
+          <span class="pill-sub">Calibração & Probabilidades</span>
         </div>
         <div class="pill-item" data-idx="2">
           <span class="pill-title">{workspaces[2]}</span>
-          <span class="pill-sub">Active Workspace</span>
+          <span class="pill-sub">Métricas & Estado Global</span>
         </div>
       </div>
     </div>
@@ -384,23 +414,57 @@ with st.sidebar:
     <script>
       const scroller = document.getElementById("scroller");
       const items = document.querySelectorAll(".pill-item");
+      const dots = [document.getElementById("dot0"), document.getElementById("dot1"), document.getElementById("dot2")];
+      const gearTrack = document.getElementById("gearTrack");
+      const pinDot = document.getElementById("pinDot");
       const itemH = 62;
       let currentIdx = {curr};
+      let lastTickIdx = currentIdx;
       let timer = null;
+      let audioCtx = null;
+
+      function playTick() {{
+        try {{
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(620, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.022);
+          gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.022);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.025);
+        }} catch (e) {{}}
+      }}
 
       function updateVisuals() {{
         const center = scroller.scrollTop;
+        const nearest = Math.round(center / itemH);
+        if (nearest !== lastTickIdx && nearest >= 0 && nearest < items.length) {{
+          lastTickIdx = nearest;
+          playTick();
+          if (navigator.vibrate) navigator.vibrate(8);
+          pinDot.setAttribute("r", "5.5");
+          setTimeout(() => pinDot.setAttribute("r", "3.8"), 120);
+        }}
+        gearTrack.style.strokeDashoffset = -center * 0.35;
+
         items.forEach((el, i) => {{
           const dist = (i * itemH - center) / itemH;
           const absD = Math.min(Math.abs(dist), 1.6);
           const scale = 1.0 - absD * 0.12;
           const opacity = Math.max(0.32, 1 - absD * 0.42);
-          // Deslocamento horizontal em arco seguindo a curva do SVG
           const arcOffsetX = (1 - Math.min(absD * absD, 1.5)) * 10 - 4;
           const rotateX = -dist * 18;
           el.style.transform = `translateX(${{arcOffsetX}}px) perspective(340px) rotateX(${{rotateX}}deg) scale(${{scale}})`;
           el.style.opacity = opacity;
-          el.classList.toggle("active", Math.round(center / itemH) === i);
+          const isAct = nearest === i;
+          el.classList.toggle("active", isAct);
+          if (dots[i]) dots[i].classList.toggle("active", isAct);
         }});
       }}
 
@@ -440,7 +504,7 @@ with st.sidebar:
     </script>
     """
 
-    components.html(wheel_html, height=215)
+    components.html(wheel_html, height=220)
     workspace = workspaces[curr]
     st.divider()
 
