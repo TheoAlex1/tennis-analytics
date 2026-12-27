@@ -2,22 +2,46 @@ import streamlit as st
 import sqlite3, pandas as pd, numpy as np, plotly.express as px
 from datetime import datetime
 
-st.set_page_config(page_title="Tennis Strategy & Bankroll Pro", layout="wide")
-st.title("🎾 Tennis Strategy Builder & Gestão de Banca")
+st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="🎾", layout="wide")
+
+# CSS Minimalista Moderno (Glassmorphism & Fintech UI)
+st.markdown("""
+<style>
+    .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; }
+    div[data-testid="stMetric"] {
+        background: linear-gradient(145deg, #131A2A, #182236);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px 20px;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    div[data-testid="stMetricLabel"] { font-size: 0.85rem; color: #94A3B8; letter-spacing: 0.5px; text-transform: uppercase; }
+    div[data-testid="stMetricValue"] { font-size: 1.75rem; font-weight: 700; color: #F8FAFC; }
+    .ticket-card {
+        background: rgba(0, 230, 118, 0.06);
+        border-left: 4px solid #00E676;
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+    }
+    .stTabs [data-baseweb="tab-list"] { gap: 12px; background-color: transparent; }
+    .stTabs [data-baseweb="tab"] {
+        background-color: #131A2A;
+        border-radius: 8px;
+        padding: 8px 18px;
+        border: 1px solid rgba(255,255,255,0.06);
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: rgba(0, 230, 118, 0.15) !important;
+        border-color: #00E676 !important;
+        color: #00E676 !important;
+    }
+</style>
+""", unsafe_allow_html=True)
 
 def init_and_load():
     conn = sqlite3.connect('tennis_data.db')
-    conn.execute('''
-    CREATE TABLE IF NOT EXISTS bet_log (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT,
-        selections TEXT,
-        odd REAL,
-        stake REAL,
-        status TEXT,
-        profit REAL
-    )
-    ''')
+    conn.execute("CREATE TABLE IF NOT EXISTS bet_log (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT, selections TEXT, odd REAL, stake REAL, status TEXT, profit REAL)")
     conn.commit()
     df = pd.read_sql_query("SELECT * FROM matches", conn)
     df_bets = pd.read_sql_query("SELECT * FROM bet_log", conn)
@@ -30,20 +54,26 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-st.sidebar.header("💰 Gestão de Banca")
-initial_bankroll = st.sidebar.number_input("Banca Inicial (€):", min_value=10.0, value=100.0, step=10.0)
-realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
-current_bankroll = round(initial_bankroll + realized_profit, 2)
-st.sidebar.metric("Banca Atual Real (€)", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
+st.markdown("## 🎾 CourtEdge <span style='color:#00E676; font-size:1rem; font-weight:500;'>QUANT ANALYTICS</span>", unsafe_allow_html=True)
+st.caption("Inteligência Estatística • Padrões de Ténis • Gestão de Risco")
 
-stake_mode = st.sidebar.radio("Método de Stake:", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"])
-max_stake_pct = st.sidebar.slider("Limite Máximo por Bilhete (%):", 1.0, 5.0, 3.0, 0.5)
+with st.sidebar:
+    st.markdown("### 💳 Banca & Risco")
+    initial_bankroll = st.number_input("Banca Inicial (€)", min_value=10.0, value=100.0, step=10.0)
+    realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
+    current_bankroll = round(initial_bankroll + realized_profit, 2)
+    st.metric("Saldo Atual", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
+    
+    st.divider()
+    stake_mode = st.radio("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"])
+    max_stake_pct = st.slider("Teto Máximo (%)", 1.0, 5.0, 3.0, 0.5)
+    
+    st.divider()
+    st.markdown("### 🎛️ Filtros do Modelo")
+    min_prob = st.slider("Probabilidade Mínima (%)", 55, 90, 68, 1)
+    max_legs = st.selectbox("Seleções por Bilhete", [1, 2, 3, 4], index=1)
 
-st.sidebar.header("⚙️ Parâmetros do Padrão")
-min_prob = st.sidebar.slider("Probabilidade Mínima (%):", 55, 90, 68, 1)
-max_legs = st.sidebar.selectbox("Máximo de Jogos por Bilhete:", [1, 2, 3, 4], index=1)
-
-tab1, tab2, tab3 = st.tabs(["🤖 Montador de Bilhetes", "📒 Diário & Evolução da Banca", "📊 Histórico & Padrões"])
+tab1, tab2, tab3 = st.tabs(["⚡ Montador Inteligente", "📈 Diário & Banca", "🗄️ Base de Dados"])
 
 df["fav_player"] = df.apply(lambda r: r["player_1"] if r["odd_p1"] < r["odd_p2"] else r["player_2"], axis=1)
 df["fav_odd"] = df[["odd_p1", "odd_p2"]].min(axis=1)
@@ -51,8 +81,7 @@ df["fav_won"] = df["winner"] == df["fav_player"]
 df["over_21"] = df["total_games"] > 21.5
 
 with tab1:
-    st.subheader("🎯 Bilhete Sugerido & Gestão de Risco")
-    use_demo = st.checkbox("Simular jogos do dia caso o calendário ATP/WTA esteja em pausa", value=df_upcoming.empty)
+    use_demo = st.toggle("Modo Demonstração (Simular jogos enquanto o circuito está em pausa)", value=df_upcoming.empty)
     
     if use_demo:
         candidates = pd.DataFrame([
@@ -78,9 +107,9 @@ with tab1:
         prob_over = (hist_sim["over_21"].mean() * 100) if len(hist_sim) > 0 else 50.0
         
         if f_odd <= 1.50 and prob_fav >= min_prob:
-            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Mercado": f"Vencedor: {fav}", "Odd": f_odd, "Prob (%)": round(prob_fav, 1)})
+            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], "Mercado": f"Vencedor: {fav}", "Odd": f_odd, "Prob (%)": round(prob_fav, 1)})
         elif f_odd > 1.55 and prob_over >= min_prob:
-            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Mercado": "Over 21.5 Games", "Odd": 1.85, "Prob (%)": round(prob_over, 1)})
+            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], "Mercado": "Over 21.5 Games", "Odd": 1.85, "Prob (%)": round(prob_over, 1)})
 
     if picks:
         picks_df = pd.DataFrame(picks).sort_values(by="Prob (%)", ascending=False)
@@ -100,74 +129,76 @@ with tab1:
 
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Odd Combinada", f"{total_odd:.2f}")
-        k2.metric("Prob. Estimada", f"{comb_prob*100:.1f}%")
-        k3.metric("Stake Sugerida", f"{stake_eur:.2f} € ({stake_pct:.2f}%)")
-        k4.metric("Lucro Potencial", f"+{potential_profit:.2f} €")
+        k2.metric("Probabilidade", f"{comb_prob*100:.1f}%")
+        k3.metric("Stake Sugerida", f"{stake_eur:.2f} €", f"{stake_pct:.2f}% da banca")
+        k4.metric("Retorno Líquido", f"+{potential_profit:.2f} €")
 
+        st.markdown("#### 🎫 Bilhete Gerado pelo Algoritmo")
         summary_list = []
         for _, t in ticket.iterrows():
-            line = f"{t['Jogo']} ({t['Mercado']} @ {t['Odd']})"
-            summary_list.append(line)
-            st.write(f"✅ **{line}** — Prob: {t['Prob (%)']}%")
+            summary_list.append(f"{t['Jogo']} ({t['Mercado']} @ {t['Odd']})")
+            st.markdown(f"""
+            <div class="ticket-card">
+                <span style="color:#94A3B8; font-size:0.8rem;">{t['Torneio']}</span><br>
+                <strong style="font-size:1.05rem;">{t['Jogo']}</strong><br>
+                <span style="color:#00E676; font-weight:600;">{t['Mercado']}</span> • Odd: <strong>{t['Odd']}</strong> • Confiança: <strong>{t['Prob (%)']}%</strong>
+            </div>
+            """, unsafe_allow_html=True)
 
         if stake_eur > 0:
-            if st.button("💾 Registar Este Bilhete no Diário da Banca"):
+            if st.button("💾 Registar Bilhete no Diário", type="primary"):
                 conn = sqlite3.connect('tennis_data.db')
                 conn.execute("INSERT INTO bet_log (date, selections, odd, stake, status, profit) VALUES (?, ?, ?, ?, ?, ?)",
                              (datetime.now().strftime("%Y-%m-%d %H:%M"), " + ".join(summary_list), total_odd, stake_eur, "Pendente", 0.0))
-                conn.commit()
-                conn.close()
-                st.success("✅ Bilhete registado no Diário! Vai ao separador 'Diário & Evolução da Banca' para gerir o resultado.")
-                st.rerun()
+                conn.commit(); conn.close(); st.rerun()
         else:
-            st.error("⚠️ Kelly = 0.00 € (Sem vantagem estatística suficiente para esta odd combinada).")
+            st.warning("⚠️ O Critério de Kelly recomenda 0.00 € (risco superior à vantagem matemática).")
+    else:
+        st.info("Nenhuma seleção atingiu a probabilidade mínima configurada.")
 
 with tab2:
-    st.subheader("📒 Gestão de Apostas Registadas")
     if df_bets.empty:
-        st.info("Ainda não registaste nenhum bilhete. Usa o botão no separador 'Montador de Bilhetes' para guardar a tua primeira entrada.")
+        st.info("Ainda sem registos no diário. Gera e guarda um bilhete no separador 'Montador Inteligente'.")
     else:
         settled = df_bets[df_bets["status"] != "Pendente"]
         won_count = len(settled[settled["status"] == "Ganha"])
         win_rate_real = (won_count / len(settled) * 100) if len(settled) > 0 else 0
-        total_staked = settled["stake"].sum()
-        roi_real = (realized_profit / total_staked * 100) if total_staked > 0 else 0
+        roi_real = (realized_profit / settled["stake"].sum() * 100) if not settled.empty and settled["stake"].sum() > 0 else 0
 
         m1, m2, m3 = st.columns(3)
-        m1.metric("Apostas Resolvidas", len(settled))
-        m2.metric("Taxa de Acerto Real", f"{win_rate_real:.1f}%")
-        m3.metric("ROI Real da Banca", f"{roi_real:.1f}%")
+        m1.metric("Entradas Resolvidas", len(settled))
+        m2.metric("Acerto Real", f"{win_rate_real:.1f}%")
+        m3.metric("ROI Real", f"{roi_real:.1f}%")
 
-        # Atualizar estado de bilhetes pendentes
         pending = df_bets[df_bets["status"] == "Pendente"]
         if not pending.empty:
-            st.markdown("#### ⏳ Atualizar Bilhetes Pendentes")
-            bet_id = st.selectbox("Selecionar ID do Bilhete:", pending["id"].tolist())
-            col_b1, col_b2, col_b3 = st.columns(3)
+            st.markdown("#### ⏳ Pendentes")
+            bet_id = st.selectbox("ID do Bilhete:", pending["id"].tolist())
+            c1, c2, c3 = st.columns(3)
             row_b = pending[pending["id"] == bet_id].iloc[0]
-            if col_b1.button("✅ Marcar como GANHA"):
-                prof = round(row_b["stake"] * (row_b["odd"] - 1), 2)
+            if c1.button("✅ Ganha", use_container_width=True):
                 conn = sqlite3.connect('tennis_data.db')
-                conn.execute("UPDATE bet_log SET status='Ganha', profit=? WHERE id=?", (prof, bet_id))
+                conn.execute("UPDATE bet_log SET status='Ganha', profit=? WHERE id=?", (round(row_b["stake"]*(row_b["odd"]-1), 2), bet_id))
                 conn.commit(); conn.close(); st.rerun()
-            if col_b2.button("❌ Marcar como PERDIDA"):
-                prof = round(-row_b["stake"], 2)
+            if c2.button("❌ Perdida", use_container_width=True):
                 conn = sqlite3.connect('tennis_data.db')
-                conn.execute("UPDATE bet_log SET status='Perdida', profit=? WHERE id=?", (prof, bet_id))
+                conn.execute("UPDATE bet_log SET status='Perdida', profit=? WHERE id=?", (round(-row_b["stake"], 2), bet_id))
                 conn.commit(); conn.close(); st.rerun()
-            if col_b3.button("🗑️ Apagar Registo"):
+            if c3.button("🗑️ Apagar", use_container_width=True):
                 conn = sqlite3.connect('tennis_data.db')
                 conn.execute("DELETE FROM bet_log WHERE id=?", (bet_id,))
                 conn.commit(); conn.close(); st.rerun()
 
-        # Gráfico da evolução da banca
-        df_bets["banca_acumulada"] = initial_bankroll + df_bets["profit"].cumsum()
-        st.plotly_chart(px.line(df_bets, x="id", y="banca_acumulada", markers=True, title="Evolução Real da Banca (€)"), use_container_width=True)
+        df_bets["banca"] = initial_bankroll + df_bets["profit"].cumsum()
+        fig = px.area(df_bets, x="id", y="banca", markers=True, title="Curva de Crescimento da Banca (€)")
+        fig.update_traces(line_color="#00E676", fillcolor="rgba(0, 230, 118, 0.12)")
+        fig.update_layout(paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font_color="#F1F5F9")
+        st.plotly_chart(fig, use_container_width=True)
         st.dataframe(df_bets.sort_values(by="id", ascending=False), use_container_width=True)
 
 with tab3:
     c1, c2, c3 = st.columns(3)
-    c1.metric("Jogos Reais na Base de Dados", len(df))
-    c2.metric("Vitória Favorito", f"{(df['fav_won'].mean()*100 if len(df) else 0):.1f}%")
+    c1.metric("Jogos na BD", len(df))
+    c2.metric("Taxa Favoritos", f"{(df['fav_won'].mean()*100 if len(df) else 0):.1f}%")
     c3.metric("Over 21.5 Games", f"{(df['over_21'].mean()*100 if len(df) else 0):.1f}%")
     st.dataframe(df.sort_values(by="date", ascending=False), use_container_width=True)
