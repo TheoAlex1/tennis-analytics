@@ -1,7 +1,7 @@
 import requests, sqlite3
 from rapidfuzz import fuzz
 
-API_KEY = "eb2c6b0ac6677b71baa4d44892a378b8"
+API_KEY = "OCULTA"
 
 def fetch_and_match_odds():
     base_url = "https://api.the-odds-api.com" + "/v4/sports/tennis/odds/"
