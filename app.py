@@ -1,8 +1,8 @@
 import streamlit as st
-import sqlite3, pandas as pd, numpy as np, plotly.express as px
+import sqlite3, pandas as pd, numpy as np, plotly.express as px, base64
 from datetime import datetime
 
-st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="logo.svg", layout="wide")
+st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="🎾", layout="wide")
 
 st.markdown("""
 <style>
@@ -16,6 +16,46 @@ st.markdown("""
     }
     div[data-testid="stMetricLabel"] { font-size: 0.85rem; color: #94A3B8; letter-spacing: 0.5px; text-transform: uppercase; }
     div[data-testid="stMetricValue"] { font-size: 1.75rem; font-weight: 700; color: #F8FAFC; }
+    
+    /* Destaque especial para o 4º cartão: Retorno Líquido */
+    div[data-testid="column"]:nth-of-type(4) div[data-testid="stMetric"] {
+        border: 1px solid rgba(0, 229, 255, 0.35);
+        background: linear-gradient(145deg, #112233, #152C42);
+    }
+    div[data-testid="column"]:nth-of-type(4) div[data-testid="stMetricLabel"] {
+        color: #00E5FF !important;
+        font-weight: 700;
+    }
+    div[data-testid="column"]:nth-of-type(4) div[data-testid="stMetricValue"] {
+        color: #00E5FF !important;
+        text-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+    }
+
+    /* Estilo Roleta / Carrossel na Sidebar */
+    section[data-testid="stSidebar"] div.stRadio > div {
+        background: #0B0F19;
+        padding: 10px;
+        border-radius: 16px;
+        border: 1px solid rgba(255,255,255,0.08);
+        gap: 6px;
+    }
+    section[data-testid="stSidebar"] div.stRadio label {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 10px 14px;
+        transition: all 0.25s ease;
+        opacity: 0.55;
+        transform: scale(0.95);
+    }
+    section[data-testid="stSidebar"] div.stRadio label:has(input:checked) {
+        background: linear-gradient(90deg, rgba(0,230,118,0.18), rgba(0,176,255,0.12));
+        border: 1px solid #00E676;
+        opacity: 1.0;
+        transform: scale(1.02);
+        box-shadow: 0 4px 15px rgba(0, 230, 118, 0.15);
+    }
+
     .ticket-card {
         background: rgba(0, 230, 118, 0.06);
         border-left: 4px solid #00E676;
@@ -32,11 +72,11 @@ st.markdown("""
         border-radius: 6px;
         margin-top: 6px;
     }
-    .stTabs [data-baseweb="tab-list"] { gap: 12px; background-color: transparent; }
+    .stTabs [data-baseweb="tab-list"] { gap: 10px; background-color: transparent; }
     .stTabs [data-baseweb="tab"] {
         background-color: #131A2A;
         border-radius: 8px;
-        padding: 8px 18px;
+        padding: 8px 16px;
         border: 1px solid rgba(255,255,255,0.06);
     }
     .stTabs [aria-selected="true"] {
@@ -62,23 +102,56 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-st.markdown('<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjU0IiBoZWlnaHQ9IjU0Ij48cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHJ4PSIxNiIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRDRBRjM3IiBzdHJva2Utd2lkdGg9IjIiLz48cmVjdCB4PSI1IiB5PSI1IiB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBFNjc2IiBzdHJva2Utd2lkdGg9IjEuOCIvPjxwb2x5Z29uIHBvaW50cz0iMzIsMTQgNTIsMjYgMzIsNTAgMTIsMzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNDUiIHN0cm9rZS13aWR0aD0iMS41Ii8+PGxpbmUgeDE9IjIyIiB5MT0iMjYiIHgyPSI0MiIgeTI9IjM4IiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjc1IiBzdHJva2Utd2lkdGg9IjIiLz48cGF0aCBkPSJNIDE5IDM3IFEgMzIgMzQgNDUgMjIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwRTY3NiIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iMjEiIHI9IjQiIGZpbGw9IiMwMEU2NzYiLz48L3N2Zz4=" width="54" height="54" style="flex-shrink:0;"/><div><div style="font-size:1.65rem;font-weight:800;color:#F8FAFC;line-height:1.1;">Court<span style="color:#00E676;">Edge</span></div><div style="font-size:0.72rem;font-weight:600;letter-spacing:1.6px;color:#94A3B8;margin-top:3px;">QUANT TENNIS ANALYTICS</div></div></div>', unsafe_allow_html=True)
-st.caption("Inteligência Estatística • Raio-X de Padrões • Montador Interativo")
+# Cabeçalho com Logótipo Isométrico Base64
+ns = "http://www." + "w3.org/2000/svg"
+svg = f'<svg xmlns="{ns}" viewBox="0 0 64 64" width="54" height="54"><rect x="2" y="2" width="60" height="60" rx="16" fill="#0F172A" stroke="#D4AF37" stroke-width="2"/><rect x="5" y="5" width="54" height="54" rx="13" fill="none" stroke="#00E676" stroke-width="1.8"/><polygon points="32,14 52,26 32,50 12,38" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.5"/><line x1="22" y1="26" x2="42" y2="38" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/><path d="M 19 37 Q 32 34 45 22" fill="none" stroke="#00E676" stroke-width="3.5" stroke-linecap="round"/><circle cx="46" cy="21" r="4" fill="#00E676"/></svg>'
+b64 = base64.b64encode(svg.encode()).decode()
+
+st.markdown(f'<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;"><img src="data:image/svg+xml;base64,{b64}" width="54" height="54" style="flex-shrink:0;"/><div><div style="font-size:1.65rem;font-weight:800;color:#F8FAFC;line-height:1.1;">Court<span style="color:#00E676;">Edge</span></div><div style="font-size:0.72rem;font-weight:600;letter-spacing:1.6px;color:#94A3B8;margin-top:3px;">QUANT TENNIS ANALYTICS</div></div></div>', unsafe_allow_html=True)
+
+# Estado padrão dos parâmetros
+if "initial_bankroll" not in st.session_state: st.session_state.initial_bankroll = 100.0
+if "stake_mode" not in st.session_state: st.session_state.stake_mode = "Kelly Fracionado (25%)"
+if "max_stake_pct" not in st.session_state: st.session_state.max_stake_pct = 3.0
+if "min_prob" not in st.session_state: st.session_state.min_prob = 60
+if "max_legs" not in st.session_state: st.session_state.max_legs = 2
+if "market_pref" not in st.session_state: st.session_state.market_pref = "Todos os Mercados"
+
+realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
+current_bankroll = round(st.session_state.initial_bankroll + realized_profit, 2)
 
 with st.sidebar:
-    st.markdown("### 💳 Banca & Risco")
-    initial_bankroll = st.number_input("Banca Inicial (€)", min_value=10.0, value=100.0, step=10.0)
-    realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
-    current_bankroll = round(initial_bankroll + realized_profit, 2)
-    st.metric("Saldo Atual", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
+    st.markdown("### 🎡 Workspaces (Wheel Menu)")
+    workspace = st.radio(
+        "Rodar Espaço de Trabalho:",
+        ["💳 Banca & Risco", "🎛️ Filtros do Algoritmo", "⚡ Resumo & Estado"],
+        label_visibility="collapsed"
+    )
     st.divider()
-    stake_mode = st.radio("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"])
-    max_stake_pct = st.slider("Teto Máximo (%)", 1.0, 5.0, 3.0, 0.5)
-    st.divider()
-    st.markdown("### 🎛️ Filtros do Modelo")
-    min_prob = st.slider("Probabilidade Mínima (%)", 50, 90, 60, 1)
-    max_legs = st.selectbox("Pré-selecionar Melhores Jogos", [1, 2, 3, 4], index=1)
-    market_pref = st.selectbox("Foco do Bilhete", ["Todos os Mercados", "Só 3 Sets / Ambas 1 Set", "Só Vencedor Direto"])
+
+    if workspace == "💳 Banca & Risco":
+        st.session_state.initial_bankroll = st.number_input("Banca Inicial (€)", min_value=10.0, value=st.session_state.initial_bankroll, step=10.0)
+        current_bankroll = round(st.session_state.initial_bankroll + realized_profit, 2)
+        st.metric("Saldo Atual", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
+        st.session_state.stake_mode = st.selectbox("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"], index=0 if st.session_state.stake_mode == "Kelly Fracionado (25%)" else 1)
+        st.session_state.max_stake_pct = st.slider("Teto Máximo (%)", 1.0, 5.0, st.session_state.max_stake_pct, 0.5)
+
+    elif workspace == "🎛️ Filtros do Algoritmo":
+        st.session_state.min_prob = st.slider("Probabilidade Mínima (%)", 50, 90, st.session_state.min_prob, 1)
+        st.session_state.max_legs = st.selectbox("Pré-selecionar Jogos", [1, 2, 3, 4], index=[1, 2, 3, 4].index(st.session_state.max_legs))
+        opts_m = ["Todos os Mercados", "Só 3 Sets / Ambas 1 Set", "Só Vencedor Direto"]
+        st.session_state.market_pref = st.selectbox("Foco do Bilhete", opts_m, index=opts_m.index(st.session_state.market_pref))
+
+    else:
+        st.metric("Saldo em Caixa", f"{current_bankroll:.2f} €")
+        st.info(f"**Modo:** {st.session_state.stake_mode}\n\n**Foco:** {st.session_state.market_pref}\n\n**Confiança Mín.:** {st.session_state.min_prob}%")
+
+initial_bankroll = st.session_state.initial_bankroll
+stake_mode = st.session_state.stake_mode
+max_stake_pct = st.session_state.max_stake_pct
+min_prob = st.session_state.min_prob
+max_legs = st.session_state.max_legs
+market_pref = st.session_state.market_pref
 
 tab1, tab2, tab3 = st.tabs(["⚡ Montador Interativo", "📈 Diário & Banca", "🗄️ Base de Dados"])
 
@@ -249,4 +322,3 @@ with tab3:
     c2.metric("Taxa Favoritos", f"{(df['fav_won'].mean()*100 if len(df) else 0):.1f}%")
     c3.metric("Jogos de 3 Sets", f"{(df['three_sets'].mean()*100 if len(df) else 0):.1f}%")
     st.dataframe(df.sort_values(by="date", ascending=False), use_container_width=True)
-
