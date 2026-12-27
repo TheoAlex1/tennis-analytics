@@ -69,6 +69,7 @@ with st.sidebar:
     st.markdown("### 🎛️ Filtros do Modelo")
     min_prob = st.slider("Probabilidade Mínima (%)", 50, 90, 60, 1)
     max_legs = st.selectbox("Seleções por Bilhete", [1, 2, 3, 4], index=1)
+    market_pref = st.selectbox("Foco do Bilhete", ["Todos os Mercados", "Só 3 Sets / Ambas 1 Set", "Só Vencedor Direto"])
 
 tab1, tab2, tab3 = st.tabs(["⚡ Montador Inteligente", "📈 Diário & Banca", "🗄️ Base de Dados"])
 
@@ -121,6 +122,8 @@ with tab1:
         if f_odd >= 1.55 and prob_over >= min_prob:
             game_options.append({"Mercado": "Over 21.5 Games", "Odd": 1.85, "Prob (%)": round(prob_over, 1)})
 
+        if market_pref == "Só 3 Sets / Ambas 1 Set": game_options = [g for g in game_options if "3 Sets" in g["Mercado"]]
+        elif market_pref == "Só Vencedor Direto": game_options = [g for g in game_options if "Vencedor" in g["Mercado"]]
         if game_options:
             best = max(game_options, key=lambda x: x["Prob (%)"])
             picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], **best})
