@@ -62,11 +62,7 @@ def init_and_load():
 
 df, df_upcoming, df_bets = init_and_load()
 
-col_logo, col_title = st.columns([0.12, 0.88])
-with col_logo:
-    st.image("logo.svg", width=54)
-with col_title:
-    st.markdown("<span style='font-size:1.65rem; font-weight:800; color:#F8FAFC;'>Court<span style='color:#00E676;'>Edge</span></span><br><span style='font-size:0.75rem; font-weight:600; letter-spacing:1.6px; color:#94A3B8;'>QUANT TENNIS ANALYTICS</span>", unsafe_allow_html=True)
+st.markdown('<div style="display:flex;align-items:center;gap:14px;margin-bottom:6px;"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3czLm9yZyIgdmlld0JveD0iMCAwIDY0IDY0IiB3aWR0aD0iNTIiIGhlaWdodD0iNTIiPjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjE2IiBmaWxsPSIjMEYxNzJBIiBzdHJva2U9IiNENEFGMzciIHN0cm9rZS13aWR0aD0iMiIvPjxyZWN0IHg9IjUiIHk9IjUiIHdpZHRoPSI1NCIgaGVpZ2h0PSI1NCIgcng9IjEzIiBmaWxsPSJub25lIiBzdHJva2U9IiMwMEU2NzYiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHBvbHlnb24gcG9pbnRzPSIzMiwxNCA1MiwyNiAzMiw1MCAxMiwzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utb3BhY2l0eT0iMC40NSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz48bGluZSB4MT0iMjIiIHkxPSIyNiIgeDI9IjQyIiB5Mj0iMzgiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLW9wYWNpdHk9IjAuNzUiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0gMTkgMzcgUSAzMiAzNCA0NSAyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDBFNjc2IiBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNDYiIGN5PSIyMSIgcj0iNCIgZmlsbD0iIzAwRTY3NiIvPjwvc3ZnPg==" width="52" height="52" style="flex-shrink:0;"/><div><div style="font-size:1.65rem;font-weight:800;color:#F8FAFC;line-height:1.1;">Court<span style="color:#00E676;">Edge</span></div><div style="font-size:0.72rem;font-weight:600;letter-spacing:1.6px;color:#94A3B8;margin-top:3px;">QUANT TENNIS ANALYTICS</div></div></div>', unsafe_allow_html=True)
 st.caption("Inteligência Estatística • Raio-X de Padrões • Montador Interativo")
 
 with st.sidebar:
