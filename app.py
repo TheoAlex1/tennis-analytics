@@ -4,7 +4,6 @@ from datetime import datetime
 
 st.set_page_config(page_title="CourtEdge • Tennis Quant", page_icon="🎾", layout="wide")
 
-# CSS Minimalista Moderno (Glassmorphism & Fintech UI)
 st.markdown("""
 <style>
     .block-container { padding-top: 2rem; padding-bottom: 2rem; max-width: 1200px; }
@@ -63,14 +62,12 @@ with st.sidebar:
     realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
     current_bankroll = round(initial_bankroll + realized_profit, 2)
     st.metric("Saldo Atual", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
-    
     st.divider()
     stake_mode = st.radio("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"])
     max_stake_pct = st.slider("Teto Máximo (%)", 1.0, 5.0, 3.0, 0.5)
-    
     st.divider()
     st.markdown("### 🎛️ Filtros do Modelo")
-    min_prob = st.slider("Probabilidade Mínima (%)", 55, 90, 68, 1)
+    min_prob = st.slider("Probabilidade Mínima (%)", 50, 90, 60, 1)
     max_legs = st.selectbox("Seleções por Bilhete", [1, 2, 3, 4], index=1)
 
 tab1, tab2, tab3 = st.tabs(["⚡ Montador Inteligente", "📈 Diário & Banca", "🗄️ Base de Dados"])
@@ -79,6 +76,7 @@ df["fav_player"] = df.apply(lambda r: r["player_1"] if r["odd_p1"] < r["odd_p2"]
 df["fav_odd"] = df[["odd_p1", "odd_p2"]].min(axis=1)
 df["fav_won"] = df["winner"] == df["fav_player"]
 df["over_21"] = df["total_games"] > 21.5
+df["three_sets"] = df["sets_score"].isin(["2-1", "1-2"])
 
 with tab1:
     use_demo = st.toggle("Modo Demonstração (Simular jogos enquanto o circuito está em pausa)", value=df_upcoming.empty)
@@ -88,7 +86,7 @@ with tab1:
             {"tournament": "ATP Brisbane", "surface": "Hard", "player_1": "Sinner J.", "player_2": "De Minaur A.", "odd_p1": 1.28, "odd_p2": 3.60},
             {"tournament": "ATP Brisbane", "surface": "Hard", "player_1": "Fritz T.", "player_2": "Hurkacz H.", "odd_p1": 1.82, "odd_p2": 1.98},
             {"tournament": "WTA Auckland", "surface": "Hard", "player_1": "Alcaraz C.", "player_2": "Ruud C.", "odd_p1": 1.32, "odd_p2": 3.30},
-            {"tournament": "United Cup", "surface": "Hard", "player_1": "Zverev A.", "player_2": "Tsitsipas S.", "odd_p1": 1.68, "odd_p2": 2.15}
+            {"tournament": "United Cup", "surface": "Hard", "player_1": "Zverev A.", "player_2": "Tsitsipas S.", "odd_p1": 1.75, "odd_p2": 2.05}
         ])
     else:
         candidates = df_upcoming.copy()
@@ -98,19 +96,34 @@ with tab1:
     picks = []
     for _, row in candidates.iterrows():
         f_odd = min(row["odd_p1"], row["odd_p2"])
+        d_odd = max(row["odd_p1"], row["odd_p2"])
         fav = row["player_1"] if row["odd_p1"] < row["odd_p2"] else row["player_2"]
+        
         hist_sim = df[(df["surface"] == row["surface"]) & (df["fav_odd"].between(f_odd - 0.25, f_odd + 0.25))]
         hist_sim = hist_sim[hist_sim["odd_p1"] != 1.85]
-        if len(hist_sim) < 15:
-            hist_sim = pd.DataFrame()
 
-        prob_fav = (hist_sim["fav_won"].mean() * 100) if len(hist_sim) > 0 else (1 / f_odd * 100)
-        prob_over = (hist_sim["over_21"].mean() * 100) if len(hist_sim) > 0 else 50.0
-        
+        if len(hist_sim) >= 15:
+            prob_fav = hist_sim["fav_won"].mean() * 100
+            prob_3sets = hist_sim["three_sets"].mean() * 100
+            prob_over = hist_sim["over_21"].mean() * 100
+        else:
+            prob_fav = (1 / f_odd) * 100
+            balance = f_odd / d_odd
+            prob_3sets = 35.0 + (balance * 30.0)
+            prob_over = 40.0 + (balance * 26.0)
+
+        # Avaliar os 3 mercados e escolher o mais forte para o jogo
+        game_options = []
         if f_odd <= 1.50 and prob_fav >= min_prob:
-            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], "Mercado": f"Vencedor: {fav}", "Odd": f_odd, "Prob (%)": round(prob_fav, 1)})
-        elif f_odd > 1.55 and prob_over >= min_prob:
-            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], "Mercado": "Over 21.5 Games", "Odd": 1.85, "Prob (%)": round(prob_over, 1)})
+            game_options.append({"Mercado": f"Vencedor: {fav}", "Odd": f_odd, "Prob (%)": round(prob_fav, 1)})
+        if f_odd >= 1.55 and prob_3sets >= min_prob:
+            game_options.append({"Mercado": "Ambas Ganham 1 Set (3 Sets)", "Odd": 2.15, "Prob (%)": round(prob_3sets, 1)})
+        if f_odd >= 1.55 and prob_over >= min_prob:
+            game_options.append({"Mercado": "Over 21.5 Games", "Odd": 1.85, "Prob (%)": round(prob_over, 1)})
+
+        if game_options:
+            best = max(game_options, key=lambda x: x["Prob (%)"])
+            picks.append({"Jogo": f"{row['player_1']} vs {row['player_2']}", "Torneio": row["tournament"], **best})
 
     if picks:
         picks_df = pd.DataFrame(picks).sort_values(by="Prob (%)", ascending=False)
@@ -201,5 +214,5 @@ with tab3:
     c1, c2, c3 = st.columns(3)
     c1.metric("Jogos na BD", len(df))
     c2.metric("Taxa Favoritos", f"{(df['fav_won'].mean()*100 if len(df) else 0):.1f}%")
-    c3.metric("Over 21.5 Games", f"{(df['over_21'].mean()*100 if len(df) else 0):.1f}%")
+    c3.metric("Jogos de 3 Sets", f"{(df['three_sets'].mean()*100 if len(df) else 0):.1f}%")
     st.dataframe(df.sort_values(by="date", ascending=False), use_container_width=True)
