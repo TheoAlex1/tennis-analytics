@@ -120,6 +120,60 @@ if "market_pref" not in st.session_state: st.session_state.market_pref = "Todos 
 realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
 current_bankroll = round(st.session_state.initial_bankroll + realized_profit, 2)
 
+st.markdown("""
+<style>
+/* 1. Sidebar estilo Roleta / Carrossel */
+section[data-testid="stSidebar"] div[role="radiogroup"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 16px 8px !important;
+    background: radial-gradient(circle at left, rgba(56, 189, 248, 0.14), transparent 75%) !important;
+    border-radius: 20px !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label {
+    background: rgba(30, 41, 59, 0.55) !important;
+    border: 1px solid rgba(148, 163, 184, 0.15) !important;
+    border-radius: 14px !important;
+    padding: 12px 16px !important;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    transform: scale(0.93) !important;
+    opacity: 0.65 !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:hover {
+    opacity: 0.9 !important;
+    transform: scale(0.96) translateX(2px) !important;
+}
+section[data-testid="stSidebar"] div[role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.9), rgba(15, 23, 42, 0.95)) !important;
+    border: 1px solid #38bdf8 !important;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35) !important;
+    transform: scale(1.03) translateX(6px) !important;
+    opacity: 1 !important;
+}
+
+/* 2. Botão "Registar Este Bilhete no Diário" em Amarelo */
+div.stButton > button[kind="primary"] {
+    background-color: #eab308 !important;
+    color: #0f172a !important;
+    border: none !important;
+    font-weight: 800 !important;
+    border-radius: 10px !important;
+    transition: all 0.2s ease !important;
+}
+div.stButton > button[kind="primary"]:hover {
+    background-color: #facc15 !important;
+    box-shadow: 0 0 16px rgba(234, 179, 8, 0.5) !important;
+}
+
+/* 3. "Retorno Líquido" em Verde */
+[data-testid="stMetric"]:has([data-testid="stMetricLabel"]:contains("Retorno Líquido")) [data-testid="stMetricValue"],
+[data-testid="column"]:nth-of-type(4) [data-testid="stMetricValue"] {
+    color: #22c55e !important;
+}
+</style>
+""", unsafe_allow_html=True)
+
 with st.sidebar:
     st.markdown("### 🎡 Workspaces (Wheel Menu)")
     workspace = st.radio(
