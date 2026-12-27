@@ -713,7 +713,7 @@ with tab1:
                 use_container_width=True,
                 key="btn_registar_diario"
             ):
-                st.session_state.bilhete_registado = True
+                    st.session_state.bilhete_registado = True
                     conn = sqlite3.connect('tennis_data.db')
                     conn.execute("INSERT INTO bet_log (date, selections, odd, stake, status, profit) VALUES (?, ?, ?, ?, ?, ?)",
                                  (datetime.now().strftime("%Y-%m-%d %H:%M"), " + ".join(summary_list), total_odd, stake_eur, "Pendente", 0.0))
