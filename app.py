@@ -190,7 +190,7 @@ if "max_legs" not in st.session_state: st.session_state.max_legs = 2
 if "market_pref" not in st.session_state: st.session_state.market_pref = "Todos os Mercados"
 
 realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
-current_bankroll = round(st.session_state.initial_bankroll + realized_profit, 2)
+current_bankroll = round(st.session_state.initial_bankroll + realized_profit - pending_stake, 2)
 
 st.markdown("""
 <style>
@@ -557,11 +557,15 @@ with st.sidebar:
     workspace = workspaces[curr]
     st.divider()
 
+    pending_stake = float(df_bets[df_bets["status"] == "Pendente"]["stake"].sum()) if not df_bets.empty else 0.0
+    current_bankroll = round(st.session_state.initial_bankroll + realized_profit - pending_stake, 2)
+
     if workspace == "💳 Banca & Risco":
         st.session_state.initial_bankroll = st.number_input("Banca Inicial (€)", min_value=10.0, value=st.session_state.initial_bankroll, step=10.0)
-        current_bankroll = round(st.session_state.initial_bankroll + realized_profit, 2)
-        st.metric("Saldo Atual", f"{current_bankroll:.2f} €", f"{realized_profit:+.2f} €")
-        st.session_state.stake_mode = st.selectbox("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (1.5%)"], index=0 if st.session_state.stake_mode == "Kelly Fracionado (25%)" else 1)
+        current_bankroll = round(st.session_state.initial_bankroll + realized_profit - pending_stake, 2)
+        delta_txt = f"{realized_profit:+.2f} € (Em jogo: -{pending_stake:.2f} €)" if pending_stake > 0 else f"{realized_profit:+.2f} €"
+        st.metric("Saldo Atual", f"{current_bankroll:.2f} €", delta_txt)
+        st.session_state.stake_mode = st.selectbox("Modelo de Stake", ["Kelly Fracionado (25%)", "Stake Fixa (2% 3-Sets / 3% Vencedor)"], index=0 if st.session_state.stake_mode == "Kelly Fracionado (25%)" else 1)
         st.session_state.max_stake_pct = st.slider("Teto Máximo (%)", 1.0, 5.0, st.session_state.max_stake_pct, 0.5)
 
     elif workspace == "🎛️ Filtros do Algoritmo":
@@ -693,7 +697,11 @@ with tab1:
                 kelly_full = ((b * comb_prob) - (1 - comb_prob)) / b if b > 0 else 0
                 stake_pct = max(0.0, min(kelly_full * 0.25 * 100, max_stake_pct))
             else:
-                stake_pct = min(1.5, max_stake_pct)
+                mercados_str = " ".join(ticket["Mercado"].astype(str).tolist()).lower()
+                if "3 sets" in mercados_str or "ambas" in mercados_str:
+                    stake_pct = 2.0
+                else:
+                    stake_pct = 3.0
 
             stake_eur = round(current_bankroll * (stake_pct / 100), 2)
             potential_profit = round(stake_eur * (total_odd - 1), 2)
