@@ -190,6 +190,7 @@ if "max_legs" not in st.session_state: st.session_state.max_legs = 2
 if "market_pref" not in st.session_state: st.session_state.market_pref = "Todos os Mercados"
 
 realized_profit = df_bets["profit"].sum() if not df_bets.empty else 0.0
+pending_stake = float(df_bets[df_bets["status"] == "Pendente"]["stake"].sum()) if not df_bets.empty else 0.0
 current_bankroll = round(st.session_state.initial_bankroll + realized_profit - pending_stake, 2)
 
 st.markdown("""
